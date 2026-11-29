@@ -34,9 +34,9 @@ export default function EmailPreviewPage() {
 
       <div
         style={{
-          maxWidth: "560px",
+          maxWidth: "640px",
           margin: "0 auto",
-          borderRadius: "32px",
+          borderRadius: "20px",
           overflow: "hidden",
           boxShadow: "0 25px 60px rgba(0,0,0,0.4)",
         }}
@@ -46,10 +46,10 @@ export default function EmailPreviewPage() {
           title="Email Template Preview"
           style={{
             width: "100%",
-            height: "760px",
+            height: "1480px",
             border: "none",
             display: "block",
-            background: "#f4f5f7",
+            background: "#ffffff",
           }}
         />
       </div>

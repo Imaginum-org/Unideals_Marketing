@@ -46,7 +46,7 @@ export default function EmailPreviewPage() {
           title="Email Template Preview"
           style={{
             width: "100%",
-            height: "1480px",
+            height: "2050px",
             border: "none",
             display: "block",
             background: "#ffffff",

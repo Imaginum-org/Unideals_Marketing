@@ -85,9 +85,20 @@ export function getWelcomeEmailHtml({
                         <td align="right" style="padding: 14px 0; ${last ? "" : "border-bottom: 1px solid #ececf1;"} font-family: ${font}; font-size: 14px; line-height: 20px; font-weight: 600; color: #111114;">${value}</td>
                       </tr>`;
 
-  const footLink = (href: string, label: string) =>
-    `<a href="${href}" target="_blank" style="color: #6b6b76; text-decoration: none;">${label}</a>`;
-  const sep = `<span style="color: #c9c9d1; padding: 0 6px;">|</span>`;
+  // Feature tile: illustration + title + one line. Stacks into one column on phones.
+  const feature = (img: string, title: string, body: string, pad: string) => `
+                        <td class="col" valign="top" width="33.33%" style="width: 33.33%; padding: ${pad};">
+                          <img src="${assetBase}/email/${img}" alt="" width="148" style="display: block; width: 100%; max-width: 148px; height: auto; border-radius: 12px; border: 1px solid #ececf4;" />
+                          <p class="ft" style="margin: 14px 0 4px 0; font-family: ${font}; font-size: 14px; line-height: 20px; font-weight: 600; color: #111114;">${title}</p>
+                          <p style="margin: 0; font-family: ${font}; font-size: 13px; line-height: 19px; color: #6b6b76;">${body}</p>
+                        </td>`;
+
+  const social = (href: string, icon: string, label: string) => `
+                  <td style="padding: 0 6px;">
+                    <a href="${href}" target="_blank" style="text-decoration: none;">
+                      <img src="${assetBase}/email/icon-${icon}.png" alt="${label}" width="36" height="36" style="display: block; width: 36px; height: 36px; border-radius: 18px;" />
+                    </a>
+                  </td>`;
 
   return `<!DOCTYPE html>
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
@@ -111,6 +122,10 @@ export function getWelcomeEmailHtml({
       .wrapper { padding: 24px 12px 32px 12px !important; }
       .content { padding: 28px 24px 32px 24px !important; }
       .h1 { font-size: 24px !important; line-height: 30px !important; }
+      .col { display: block !important; width: 100% !important; padding: 0 0 16px 0 !important; box-sizing: border-box; overflow: hidden; }
+      .col img { float: left !important; width: 104px !important; max-width: 104px !important; margin: 0 14px 0 0 !important; }
+      .col p { overflow: hidden; }
+      .col .ft { margin-top: 18px !important; }
     }
   </style>
 </head>
@@ -169,9 +184,21 @@ export function getWelcomeEmailHtml({
                     <p style="margin: 0 0 16px 0; font-size: 16px; line-height: 26px; color: #3d3d45;">
                       Thanks for signing up. We're building Unideals so students can buy and sell on campus without digging through group chats: textbooks, laptops, cycles, hostel stuff, all from people at your own college.
                     </p>
-                    <p style="margin: 0 0 28px 0; font-size: 16px; line-height: 26px; color: #3d3d45;">
+                    <p style="margin: 0 0 32px 0; font-size: 16px; line-height: 26px; color: #3d3d45;">
                       Your spot is saved. We'll send you one email the day we open, so you can get in before everyone else.
                     </p>
+
+                    <!-- Features -->
+                    <p style="margin: 0 0 16px 0; font-size: 15px; line-height: 22px; font-weight: 600; color: #111114;">
+                      What you'll be able to do
+                    </p>
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 0 0 32px 0;">
+                      <tr>
+                        ${feature("feat-find.jpg", "Find it fast", "Search what students near you are selling.", "0 10px 0 0")}
+                        ${feature("feat-sell.jpg", "Sell in a minute", "List once and reach buyers on your campus.", "0 5px")}
+                        ${feature("feat-chat.jpg", "Chat and deal", "Ask, agree on a price, meet up. Done.", "0 0 0 10px")}
+                      </tr>
+                    </table>
 
                     <!-- Details -->
                     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 0 0 32px 0; border-top: 1px solid #ececf1; border-bottom: 1px solid #ececf1;">
@@ -206,16 +233,24 @@ export function getWelcomeEmailHtml({
 
           <!-- Footer -->
           <tr>
-            <td align="center" style="padding: 28px 24px 0 24px; font-family: ${font};">
-              <p style="margin: 0 0 12px 0; font-size: 13px; line-height: 20px;">
-                ${footLink("https://www.unideals.in/", "Website")}${sep}${footLink("https://www.instagram.com/unidealsdotin/", "Instagram")}${sep}${footLink("https://x.com/unidealsdotin", "X")}${sep}${footLink("https://www.youtube.com/@unidealsdotin", "YouTube")}
+            <td align="center" style="padding: 36px 24px 0 24px; font-family: ${font};">
+              <p style="margin: 0 0 16px 0; font-size: 14px; line-height: 20px; font-weight: 600; color: #3d3d45;">
+                Follow along for campus drops and launch news
               </p>
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin: 0 auto 28px auto;">
+                <tr>
+                  ${social("https://www.instagram.com/unidealsdotin/", "instagram", "Instagram")}
+                  ${social("https://discord.com/invite/j7Zc7e8cD", "discord", "Discord")}
+                  ${social("https://x.com/unidealsdotin", "x", "X")}
+                  ${social("https://www.youtube.com/@unidealsdotin", "youtube", "YouTube")}
+                </tr>
+              </table>
               <p style="margin: 0 0 6px 0; font-size: 12px; line-height: 18px; color: #8e8e99;">
                 You're getting this because you joined the waitlist on unideals.in.<br />
                 Questions? Just reply, or write to <a href="mailto:${SUPPORT_EMAIL}" style="color: #6b6b76; text-decoration: underline;">${SUPPORT_EMAIL}</a>.
               </p>
               <p style="margin: 0; font-size: 12px; line-height: 18px; color: #8e8e99;">
-                &copy; ${LAUNCH_DATE.getFullYear()} Unideals
+                &copy; ${LAUNCH_DATE.getFullYear()} Unideals &middot; <a href="https://www.unideals.in/" target="_blank" style="color: #8e8e99; text-decoration: none;">unideals.in</a>
               </p>
             </td>
           </tr>

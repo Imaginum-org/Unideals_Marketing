@@ -3,6 +3,7 @@
 import * as React from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { LAUNCH_DATE } from "@/lib/launch";
 
 type CountdownUnitKey = "days" | "hours" | "minutes" | "seconds";
 type CountdownVariant = "modern" | "digital" | "minimal" | "classic";
@@ -152,7 +153,7 @@ function CountdownUnit({
   index,
 }: {
   unit: CountdownUnitKey;
-  value: number;
+  value: number | null;
   isDark?: boolean;
   index: number;
 }) {
@@ -203,7 +204,7 @@ function CountdownUnit({
       />
 
       {/* Number with blur + move up animation */}
-      <CountdownNumber value={format(value)} isDark={isDark} />
+      <CountdownNumber value={value === null ? "--" : format(value)} isDark={isDark} />
 
       {/* Label: Days, Hours, Minutes, Seconds with reduced weight */}
       <span
@@ -242,16 +243,8 @@ export function AnimatedCountdown({
   const isStatic = staticMode ?? false;
   const completedRef = React.useRef(false);
 
-  // Default target date: 7 days, 12 hours, 7 mins, 24 secs ahead
-  const defaultTarget = React.useMemo(() => {
-    if (targetDate) return targetDate;
-    const d = new Date();
-    d.setDate(d.getDate() + 7);
-    d.setHours(d.getHours() + 12);
-    d.setMinutes(d.getMinutes() + 7);
-    d.setSeconds(d.getSeconds() + 24);
-    return d;
-  }, [targetDate]);
+  // Always count down to one fixed instant so every visitor sees the same time.
+  const defaultTarget = targetDate ?? LAUNCH_DATE;
 
   const staticTime = React.useMemo<TimeLeft>(
     () => ({ ...DEFAULT_STATIC_TIME, ...initialStaticTime }),
@@ -270,28 +263,31 @@ export function AnimatedCountdown({
     unitOrder,
   });
 
-  const displayTimeLeft = isStatic || !timeLeft ? staticTime : timeLeft;
-  const completed = !isStatic && isFinished(displayTimeLeft);
+  // Before mount (SSR + first client render) show "--" placeholders instead of fake numbers.
+  const displayTimeLeft = isStatic ? staticTime : timeLeft;
+  const completed = !isStatic && displayTimeLeft !== null && isFinished(displayTimeLeft);
 
   React.useEffect(() => {
     mountedRef.current = true;
     if (isStatic) return;
 
-    setTimeLeft(getTimeLeft(defaultTarget));
-    const interval = window.setInterval(() => {
-      setTimeLeft(getTimeLeft(defaultTarget));
-    }, 1000);
+    const tick = () => setTimeLeft(getTimeLeft(defaultTarget));
+    const first = window.setTimeout(tick, 0);
+    const interval = window.setInterval(tick, 1000);
 
-    return () => window.clearInterval(interval);
+    return () => {
+      window.clearTimeout(first);
+      window.clearInterval(interval);
+    };
   }, [isStatic, defaultTarget]);
 
   React.useEffect(() => {
     if (!mountedRef.current) return;
-    if (!isStatic && timeLeft && isFinished(displayTimeLeft) && !completedRef.current) {
+    if (!isStatic && timeLeft && isFinished(timeLeft) && !completedRef.current) {
       completedRef.current = true;
       onComplete?.();
     }
-  }, [isStatic, timeLeft, displayTimeLeft, onComplete]);
+  }, [isStatic, timeLeft, onComplete]);
 
   return (
     <motion.div
@@ -397,7 +393,7 @@ export function AnimatedCountdown({
           <CountdownUnit
             key={unit}
             unit={unit}
-            value={displayTimeLeft[unit]}
+            value={displayTimeLeft ? displayTimeLeft[unit] : null}
             isDark={isDark}
             index={index}
           />

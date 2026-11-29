@@ -156,55 +156,47 @@ function FeatureRow({
             }}
           >
             {/* Upper Visual Area (3D Illustration) */}
+            {/* The illustrations have an opaque white background. They sit on a tinted
+                stage with mix-blend-mode: multiply, so the white disappears into the
+                stage colour and no box edge shows in either theme. */}
             <div
               className="unideals-card-visual"
               style={{
-                height: isMobile ? "200px" : "230px",
-                width: "100%",
+                height: isMobile ? "220px" : "250px",
+                margin: isMobile ? "10px 10px 0 10px" : "12px 12px 0 12px",
+                borderRadius: isMobile ? "14px" : "16px",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                padding: isMobile ? "18px 16px 6px 16px" : "24px 20px 8px 20px",
+                padding: isMobile ? "14px" : "18px",
                 position: "relative",
                 overflow: "hidden",
-                background: isDark ? "rgba(255, 255, 255, 0.02)" : "transparent",
+                isolation: "isolate",
+                background: isDark
+                  ? "radial-gradient(120% 90% at 50% 35%, #F1F1FF 0%, #E2E3FB 70%, #D8DAF7 100%)"
+                  : "radial-gradient(120% 90% at 50% 35%, #FFFFFF 0%, #F5F5FF 60%, #EEEFFE 100%)",
+                boxShadow: isDark
+                  ? "inset 0 0 0 1px rgba(255,255,255,0.6)"
+                  : "inset 0 0 0 1px rgba(84, 82, 246, 0.06)",
               }}
             >
-              <div
-                className="unideals-card-img-wrap"
+              <Image
+                src={card.imageSrc}
+                alt={card.title}
+                width={1000}
+                height={750}
+                sizes="(max-width: 820px) 90vw, 480px"
+                priority={idx < 3}
                 style={{
                   width: "100%",
                   height: "100%",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  position: "relative",
-                  borderRadius: isDark ? "14px" : "0",
-                  overflow: "hidden",
-                  background: isDark ? "#ffffff" : "transparent",
-                  padding: isDark ? "8px" : "0",
-                  transition: "all 0.3s ease",
+                  objectFit: "contain",
+                  display: "block",
+                  mixBlendMode: "multiply",
+                  transform: !isMobile && isExpanded ? "scale(1.04)" : "scale(1)",
+                  transition: isMobile ? "none" : "transform 0.45s cubic-bezier(0.2, 0.95, 0.3, 1)",
                 }}
-              >
-                <Image
-                  src={card.imageSrc}
-                  alt={card.title}
-                  width={1536}
-                  height={1024}
-                  priority={idx < 3}
-                  style={{
-                    width: "auto",
-                    maxWidth: isMobile ? "90%" : isExpanded ? "94%" : "88%",
-                    height: "100%",
-                    maxHeight: isMobile ? "175px" : isExpanded ? "210px" : "190px",
-                    objectFit: "contain",
-                    display: "block",
-                    transition: isMobile
-                      ? "none"
-                      : "max-width 0.45s cubic-bezier(0.2, 0.95, 0.3, 1), max-height 0.45s cubic-bezier(0.2, 0.95, 0.3, 1)",
-                  }}
-                />
-              </div>
+              />
             </div>
 
             {/* Bottom Content Area */}

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { WatchIcon, type WatchIconHandle } from "@animateicons/react/lucide";
+import { LAUNCH_DATE } from "@/lib/launch";
 
 interface CountdownTime {
   days: number;
@@ -22,10 +23,7 @@ export default function WatchCountdown({ isDark }: { isDark: boolean }) {
   });
 
   useEffect(() => {
-    // Launch date set to 14 days ahead
-    const targetDate = new Date();
-    targetDate.setDate(targetDate.getDate() + 14);
-    targetDate.setHours(targetDate.getHours() + 8);
+    const targetDate = LAUNCH_DATE;
 
     const timer = setInterval(() => {
       const now = new Date().getTime();

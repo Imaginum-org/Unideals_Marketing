@@ -49,7 +49,7 @@ export default function EmailPreviewPage() {
             height: "760px",
             border: "none",
             display: "block",
-            background: "#f6f7fb",
+            background: "#f4f5f7",
           }}
         />
       </div>

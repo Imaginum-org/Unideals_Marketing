@@ -50,58 +50,44 @@ function recordWaitlistContactLocally(email: string, name?: string) {
 
 /**
  * Production welcome email for waitlist signups.
- * Minimal SaaS layout: white canvas, 520px column, dark "early access pass" card.
+ * Product-style letter: brand hero image, short human copy, one button, quiet footer.
  * - Table-based, inline-styled: renders in Gmail, Outlook, Apple Mail, Yahoo
- * - Only one image (the logo); everything else is live text, which helps deliverability
+ * - Images (logo, hero) load from the deployed site; alt text keeps it readable if blocked
  * - Hidden preheader, bulletproof CTA (VML for Outlook), reason-for-receiving footer
  */
 export function getWelcomeEmailHtml({
-  email,
   name,
   isBrowserPreview = false,
 }: EmailOptions): string {
   // Escape user-supplied text so it cannot inject markup into the email
   const firstName = name && name.trim() ? escapeHtml(name.trim().slice(0, 60)) : "";
   const greeting = firstName ? `Hi ${firstName},` : "Hi there,";
-  const safeEmail = escapeHtml((email || "").slice(0, 120));
 
   // Brevo's transactional API does not support inline "cid:" images, so live
-  // emails load the logo from the deployed site.
+  // emails load images from the deployed site.
   const assetBase = isBrowserPreview ? "" : EMAIL_ASSET_BASE_URL;
   const logoSrc = `${assetBase}/logo-u-blue-email.png`;
+  const heroSrc = `${assetBase}/email/hero.jpg`;
 
-  const launchDate = new Intl.DateTimeFormat("en-IN", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "Asia/Kolkata",
-  }).format(LAUNCH_DATE);
 
   const shareUrl =
     "https://api.whatsapp.com/send?text=" +
     encodeURIComponent(
-      "I just joined the Unideals early access list - the student marketplace for our campus. Join here: https://www.unideals.in/"
+      "I just joined the Unideals waitlist - the student marketplace for our campus. Join here: https://www.unideals.in/"
     );
 
   const font =
-    "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
-  const mono = "'SF Mono', 'JetBrains Mono', Menlo, Consolas, 'Courier New', monospace";
+    "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
 
-  const step = (n: string, title: string, body: string, last = false) => {
-    const rule = last ? "" : "border-bottom: 1px solid #f0f0f2;";
-    return `
-                <tr>
-                  <td valign="top" width="44" style="padding: 18px 0; ${rule} font-family: ${mono}; font-size: 12px; line-height: 22px; color: #a1a1aa;">${n}</td>
-                  <td valign="top" style="padding: 18px 0; ${rule} font-family: ${font};">
-                    <p style="margin: 0 0 2px 0; font-size: 15px; font-weight: 600; line-height: 22px; color: #09090b; letter-spacing: -0.01em;">${title}</p>
-                    <p style="margin: 0; font-size: 14px; line-height: 22px; color: #71717a;">${body}</p>
-                  </td>
-                </tr>`;
-  };
+  const detail = (label: string, value: string, last = false) => `
+                      <tr>
+                        <td style="padding: 14px 0; ${last ? "" : "border-bottom: 1px solid #ececf1;"} font-family: ${font}; font-size: 14px; line-height: 20px; color: #6b6b76;">${label}</td>
+                        <td align="right" style="padding: 14px 0; ${last ? "" : "border-bottom: 1px solid #ececf1;"} font-family: ${font}; font-size: 14px; line-height: 20px; font-weight: 600; color: #111114;">${value}</td>
+                      </tr>`;
 
   const footLink = (href: string, label: string) =>
-    `<a href="${href}" target="_blank" style="color: #71717a; text-decoration: none;">${label}</a>`;
-  const dot = `<span style="color: #d4d4d8; padding: 0 8px;">&middot;</span>`;
+    `<a href="${href}" target="_blank" style="color: #6b6b76; text-decoration: none;">${label}</a>`;
+  const sep = `<span style="color: #c9c9d1; padding: 0 6px;">|</span>`;
 
   return `<!DOCTYPE html>
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
@@ -115,7 +101,6 @@ export function getWelcomeEmailHtml({
   <title>You're on the Unideals waitlist</title>
   <!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
   <style type="text/css">
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
     body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
     table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
     img { border: 0; outline: none; text-decoration: none; -ms-interpolation-mode: bicubic; }
@@ -123,36 +108,34 @@ export function getWelcomeEmailHtml({
     body { margin: 0 !important; padding: 0 !important; width: 100% !important; }
     a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !important; }
     @media only screen and (max-width: 600px) {
-      .wrapper { padding: 32px 20px 40px 20px !important; }
-      .h1 { font-size: 30px !important; line-height: 36px !important; }
-      .pass-pad { padding: 24px 22px !important; }
-      .pass-date { font-size: 26px !important; line-height: 32px !important; }
-      .btn, .btn td, .btn a { display: block !important; width: 100% !important; box-sizing: border-box; text-align: center !important; }
+      .wrapper { padding: 24px 12px 32px 12px !important; }
+      .content { padding: 28px 24px 32px 24px !important; }
+      .h1 { font-size: 24px !important; line-height: 30px !important; }
     }
   </style>
 </head>
-<body style="margin: 0; padding: 0; background-color: #ffffff;">
+<body style="margin: 0; padding: 0; background-color: #f4f4f6;">
   <!-- Preheader: shown in the inbox preview line, hidden in the email body -->
-  <div style="display: none; max-height: 0; overflow: hidden; mso-hide: all; font-size: 1px; line-height: 1px; color: #ffffff; opacity: 0;">
-    Your early access spot is confirmed. Unideals opens on ${launchDate}.
+  <div style="display: none; max-height: 0; overflow: hidden; mso-hide: all; font-size: 1px; line-height: 1px; color: #f4f4f6; opacity: 0;">
+    Thanks for signing up. Your spot is saved, and you'll be among the first in when we open.
     &#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;
   </div>
 
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #ffffff;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f4f4f6;">
     <tr>
-      <td align="center" class="wrapper" style="padding: 56px 24px 56px 24px;">
-        <!--[if mso]><table role="presentation" width="520" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 520px; width: 100%;">
+      <td align="center" class="wrapper" style="padding: 40px 16px 48px 16px;">
+        <!--[if mso]><table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 560px; width: 100%;">
 
           <!-- Brand -->
           <tr>
-            <td style="padding: 0 0 44px 0;">
+            <td align="center" style="padding: 0 0 24px 0;">
               <table role="presentation" cellpadding="0" cellspacing="0" border="0">
                 <tr>
-                  <td valign="middle" style="padding-right: 9px;">
-                    <img src="${logoSrc}" alt="" width="18" height="26" style="display: block; width: 18px; height: 26px;" />
+                  <td valign="middle" style="padding-right: 8px;">
+                    <img src="${logoSrc}" alt="" width="17" height="25" style="display: block; width: 17px; height: 25px;" />
                   </td>
-                  <td valign="middle" style="font-family: ${font}; font-size: 17px; font-weight: 600; color: #09090b; letter-spacing: -0.03em;">
+                  <td valign="middle" style="font-family: ${font}; font-size: 19px; font-weight: 700; color: #111114; letter-spacing: -0.03em;">
                     unideals
                   </td>
                 </tr>
@@ -160,109 +143,79 @@ export function getWelcomeEmailHtml({
             </td>
           </tr>
 
-          <!-- Headline -->
+          <!-- Card -->
           <tr>
-            <td style="font-family: ${font};">
-              <h1 class="h1" style="margin: 0 0 20px 0; font-size: 34px; line-height: 40px; font-weight: 600; color: #09090b; letter-spacing: -0.035em;">
-                You're on the list.
-              </h1>
-              <p style="margin: 0 0 14px 0; font-size: 16px; line-height: 26px; color: #3f3f46;">
-                ${greeting}
-              </p>
-              <p style="margin: 0 0 36px 0; font-size: 16px; line-height: 26px; color: #52525b;">
-                Thanks for joining early access to Unideals, the marketplace built for your campus. Buy, sell and trade textbooks, electronics and hostel essentials with verified students, without the group-chat chaos.
-              </p>
-            </td>
-          </tr>
-
-          <!-- Early access pass -->
-          <tr>
-            <td style="padding: 0 0 40px 0;">
+            <td style="background-color: #ffffff; border: 1px solid #e7e7ec; border-radius: 16px; overflow: hidden;">
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+
+                <!-- Hero -->
                 <tr>
-                  <td class="pass-pad" bgcolor="#0c0b1d" style="background-color: #0c0b1d; background-image: linear-gradient(135deg, #0c0b1d 0%, #17165a 62%, #3838ec 140%); border-radius: 16px; padding: 28px 30px; font-family: ${font};">
-                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                  <td style="border-radius: 16px 16px 0 0; overflow: hidden; background-color: #f1f1fe;">
+                    <a href="https://www.unideals.in/" target="_blank" style="text-decoration: none;">
+                      <img src="${heroSrc}" alt="Unideals: buy and sell with students on your campus" width="558" style="display: block; width: 100%; max-width: 558px; height: auto; border-radius: 16px 16px 0 0; font-family: ${font}; font-size: 14px; color: #6b6b76;" />
+                    </a>
+                  </td>
+                </tr>
+
+                <!-- Letter -->
+                <tr>
+                  <td class="content" style="padding: 36px 44px 40px 44px; font-family: ${font};">
+                    <h1 class="h1" style="margin: 0 0 18px 0; font-size: 26px; line-height: 32px; font-weight: 700; color: #111114; letter-spacing: -0.02em;">
+                      You're on the waitlist
+                    </h1>
+                    <p style="margin: 0 0 16px 0; font-size: 16px; line-height: 26px; color: #3d3d45;">
+                      ${greeting}
+                    </p>
+                    <p style="margin: 0 0 16px 0; font-size: 16px; line-height: 26px; color: #3d3d45;">
+                      Thanks for signing up. We're building Unideals so students can buy and sell on campus without digging through group chats: textbooks, laptops, cycles, hostel stuff, all from people at your own college.
+                    </p>
+                    <p style="margin: 0 0 28px 0; font-size: 16px; line-height: 26px; color: #3d3d45;">
+                      Your spot is saved. We'll send you one email the day we open, so you can get in before everyone else.
+                    </p>
+
+                    <!-- Details -->
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 0 0 32px 0; border-top: 1px solid #ececf1; border-bottom: 1px solid #ececf1;">
+                      ${detail("Your spot", "Saved")}
+                      ${detail("Early access", "Included")}
+                      ${detail("Cost to join", "Free", true)}
+                    </table>
+
+                    <p style="margin: 0 0 20px 0; font-size: 16px; line-height: 26px; color: #3d3d45;">
+                      The more people from your campus join, the more you'll find on day one. If you know someone who'd use it, send it their way.
+                    </p>
+
+                    <!-- CTA -->
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin: 0 0 32px 0;">
                       <tr>
-                        <td valign="middle" style="font-family: ${mono}; font-size: 11px; line-height: 16px; letter-spacing: 0.14em; text-transform: uppercase; color: #a5a4ff;">
-                          Early access pass
-                        </td>
-                        <td valign="middle" align="right">
-                          <span style="display: inline-block; background-color: #123a35; border: 1px solid #1f6b5a; border-radius: 999px; padding: 3px 10px; font-family: ${font}; font-size: 11px; line-height: 16px; font-weight: 600; color: #6ee7b7; white-space: nowrap;">&#9679;&nbsp; Confirmed</span>
+                        <td align="center" bgcolor="#3838ec" style="border-radius: 8px; background-color: #3838ec;">
+                          <!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" href="${shareUrl}" style="height:44px;v-text-anchor:middle;width:230px;" arcsize="18%" stroke="f" fillcolor="#3838ec"><center style="color:#ffffff;font-family:Arial,sans-serif;font-size:15px;font-weight:bold;">Share on WhatsApp</center></v:roundrect><![endif]-->
+                          <!--[if !mso]><!-- --><a href="${shareUrl}" target="_blank" style="display: inline-block; padding: 12px 24px; font-family: ${font}; font-size: 15px; font-weight: 600; line-height: 20px; color: #ffffff; text-decoration: none; border-radius: 8px;">Share on WhatsApp</a><!--<![endif]-->
                         </td>
                       </tr>
                     </table>
 
-                    <p style="margin: 28px 0 4px 0; font-size: 13px; line-height: 20px; color: #a1a1c8;">Campus launch</p>
-                    <p class="pass-date" style="margin: 0 0 28px 0; font-size: 30px; line-height: 36px; font-weight: 600; color: #ffffff; letter-spacing: -0.03em;">${launchDate}</p>
-
-                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top: 1px solid #2c2b5e;">
-                      <tr>
-                        <td valign="top" style="padding-top: 16px; font-family: ${font};">
-                          <p style="margin: 0 0 2px 0; font-size: 11px; line-height: 16px; letter-spacing: 0.08em; text-transform: uppercase; color: #8584b0;">Member</p>
-                          <p style="margin: 0; font-size: 13px; line-height: 20px; color: #e4e4f5; word-break: break-all;">${safeEmail || "you"}</p>
-                        </td>
-                        <td valign="top" align="right" style="padding-top: 16px; padding-left: 12px; font-family: ${font};">
-                          <p style="margin: 0 0 2px 0; font-size: 11px; line-height: 16px; letter-spacing: 0.08em; text-transform: uppercase; color: #8584b0;">Access</p>
-                          <p style="margin: 0; font-size: 13px; line-height: 20px; color: #e4e4f5; white-space: nowrap;">Verified students</p>
-                        </td>
-                      </tr>
-                    </table>
+                    <p style="margin: 0; font-size: 16px; line-height: 26px; color: #3d3d45;">
+                      See you soon,<br />
+                      Team Unideals
+                    </p>
                   </td>
                 </tr>
               </table>
-            </td>
-          </tr>
-
-          <!-- Next steps -->
-          <tr>
-            <td style="font-family: ${font};">
-              <p style="margin: 0 0 4px 0; font-size: 12px; line-height: 18px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #a1a1aa;">What happens next</p>
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 0 0 36px 0;">
-                ${step("01", "Your spot is saved", "Nothing else to do. You're in line for early access.")}
-                ${step("02", "We'll email you at launch", "One email, the moment Unideals opens at your campus.")}
-                ${step("03", "Start trading", "Sign in with your university email and deal with verified students.", true)}
-              </table>
-            </td>
-          </tr>
-
-          <!-- CTA -->
-          <tr>
-            <td style="padding: 0 0 14px 0;">
-              <table role="presentation" cellpadding="0" cellspacing="0" border="0" class="btn">
-                <tr>
-                  <td align="center" bgcolor="#3838ec" style="border-radius: 10px; background-color: #3838ec;">
-                    <!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" href="${shareUrl}" style="height:46px;v-text-anchor:middle;width:260px;" arcsize="22%" stroke="f" fillcolor="#3838ec"><center style="color:#ffffff;font-family:Arial,sans-serif;font-size:15px;font-weight:600;">Invite friends on WhatsApp</center></v:roundrect><![endif]-->
-                    <!--[if !mso]><!-- --><a href="${shareUrl}" target="_blank" style="display: inline-block; padding: 13px 26px; font-family: ${font}; font-size: 15px; font-weight: 600; line-height: 20px; color: #ffffff; text-decoration: none; border-radius: 10px; letter-spacing: -0.01em;">Invite friends on WhatsApp&nbsp;&nbsp;&rarr;</a><!--<![endif]-->
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-          <tr>
-            <td style="padding: 0 0 44px 0; font-family: ${font}; font-size: 14px; line-height: 22px; color: #71717a;">
-              More students from your campus means more to find on day one.
-            </td>
-          </tr>
-
-          <!-- Sign-off -->
-          <tr>
-            <td style="padding: 0 0 48px 0; font-family: ${font}; font-size: 15px; line-height: 24px; color: #52525b;">
-              See you at launch,<br />
-              <span style="color: #09090b; font-weight: 600;">The Unideals team</span>
             </td>
           </tr>
 
           <!-- Footer -->
           <tr>
-            <td style="border-top: 1px solid #ececef; padding: 28px 0 0 0; font-family: ${font};">
-              <p style="margin: 0 0 14px 0; font-size: 13px; line-height: 20px;">
-                ${footLink("https://www.unideals.in/", "Website")}${dot}${footLink("https://www.instagram.com/unidealsdotin/", "Instagram")}${dot}${footLink("https://x.com/unidealsdotin", "X")}${dot}${footLink("https://www.youtube.com/@unidealsdotin", "YouTube")}
+            <td align="center" style="padding: 28px 24px 0 24px; font-family: ${font};">
+              <p style="margin: 0 0 12px 0; font-size: 13px; line-height: 20px;">
+                ${footLink("https://www.unideals.in/", "Website")}${sep}${footLink("https://www.instagram.com/unidealsdotin/", "Instagram")}${sep}${footLink("https://x.com/unidealsdotin", "X")}${sep}${footLink("https://www.youtube.com/@unidealsdotin", "YouTube")}
               </p>
-              <p style="margin: 0 0 6px 0; font-size: 12px; line-height: 19px; color: #a1a1aa;">
-                You're receiving this because you joined the waitlist at unideals.in. Questions? Reply to this email or write to <a href="mailto:${SUPPORT_EMAIL}" style="color: #71717a; text-decoration: underline;">${SUPPORT_EMAIL}</a>.
+              <p style="margin: 0 0 6px 0; font-size: 12px; line-height: 18px; color: #8e8e99;">
+                You're getting this because you joined the waitlist on unideals.in.<br />
+                Questions? Just reply, or write to <a href="mailto:${SUPPORT_EMAIL}" style="color: #6b6b76; text-decoration: underline;">${SUPPORT_EMAIL}</a>.
               </p>
-              <p style="margin: 0; font-size: 12px; line-height: 19px; color: #a1a1aa;">
-                &copy; ${LAUNCH_DATE.getFullYear()} Unideals. Made for students in India.
+              <p style="margin: 0; font-size: 12px; line-height: 18px; color: #8e8e99;">
+                &copy; ${LAUNCH_DATE.getFullYear()} Unideals
               </p>
             </td>
           </tr>
@@ -347,30 +300,23 @@ export async function addContactAndSendWelcome({
 
   // 3. Generate HTML (images use absolute hosted URLs, no attachments)
   const htmlContent = getWelcomeEmailHtml({ email, name, isBrowserPreview: false });
-  const launchDate = new Intl.DateTimeFormat("en-IN", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "Asia/Kolkata",
-  }).format(LAUNCH_DATE);
   const textContent = [
     `Hi ${name?.trim() || "there"},`,
     "",
-    "You're on the list. Thanks for joining the Unideals waitlist.",
+    "Thanks for signing up. We're building Unideals so students can buy and sell on campus without digging through group chats: textbooks, laptops, cycles, hostel stuff, all from people at your own college.",
     "",
-    `Campus launch: ${launchDate}`,
+    "Your spot is saved. We'll send you one email the day we open, so you can get in before everyone else.",
     "",
-    "What happens next:",
-    "1. Your spot is saved. No further action needed.",
-    "2. We'll email you the moment Unideals opens at your campus.",
-    "3. Sign in with your university email and trade with verified students.",
+    "Your spot: Saved",
+    "Early access: Included",
+    "Cost to join: Free",
     "",
-    "Invite your friends: https://www.unideals.in/",
+    "The more people from your campus join, the more you'll find on day one. Share it: https://www.unideals.in/",
     "",
-    "See you at launch,",
+    "See you soon,",
     "Team Unideals",
     "",
-    `You're receiving this because you joined the waitlist at unideals.in. Questions? Reply to this email or write to ${SUPPORT_EMAIL}.`,
+    `You're getting this because you joined the waitlist on unideals.in. Questions? Just reply, or write to ${SUPPORT_EMAIL}.`,
   ].join("\n");
 
   // 4. Send welcome email via Brevo Transactional API
